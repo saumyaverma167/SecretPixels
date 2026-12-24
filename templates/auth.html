@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block body %}
+<style>
+.split{display:grid;grid-template-columns:1fr 1fr;min-height:100vh}
+.side{background:linear-gradient(150deg,#1e1346,#43228f);color:#fff;padding:48px;display:flex;flex-direction:column;justify-content:center;gap:22px}
+.side h1{font-size:2.4rem;max-width:16ch}.side p{color:#cfc6f2;max-width:42ch}
+.form{display:grid;place-items:center;padding:30px}form{width:100%;max-width:360px}
+label{display:block;font-weight:600;margin:14px 0 6px}
+.check{display:flex;gap:8px;align-items:center;font-weight:400}.check input{width:auto}
+form button{width:100%;margin:8px 0 14px}a{color:var(--brand);font-weight:600}
+@media(max-width:760px){.split{grid-template-columns:1fr}.side{padding:28px}}
+</style>
+<div class="split">
+<div class="side"><div class="logo">{{ logo }} SecretPixels</div><h1>One secret, two shares of noise.</h1>
+<p>Neither share reveals the picture alone. Stack them and it appears.</p></div>
+<div class="form"><form method="post">
+<h2>{{ 'Create your account' if signup else 'Sign in' }}</h2>
+{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+<input type="hidden" name="csrf" value="{{ session.csrf }}">
+<label for="n">Username</label><input id="n" name="name" value="{{ name }}" required autocomplete="username">
+<label for="p">Password</label><input id="p" class="pw" name="password" type="password" required {% if signup %}minlength="8"{% endif %}>
+{% if signup %}<label for="c">Confirm password</label><input id="c" class="pw" name="confirm" type="password" required>{% endif %}
+<label class="check"><input type="checkbox" onchange="document.querySelectorAll('.pw').forEach(i=>i.type=this.checked?'text':'password')"> Show password</label>
+<button>{{ 'Sign up' if signup else 'Sign in' }}</button>
+{% if signup %}Already have an account? <a href="/login">Sign in</a>{% else %}New here? <a href="/signup">Sign up</a>{% endif %}
+</form></div></div>
+{% endblock %}

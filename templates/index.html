@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block body %}
+<style>
+header{background:var(--ink);color:#fff;padding:14px max(20px,calc(50% - 500px));display:flex;gap:14px;align-items:center}
+header .logo{margin-right:auto}header button{background:#ffffff22}
+main{max-width:1040px;margin:auto;padding:30px 20px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px;margin:20px 0}
+label{display:block;font-weight:600;margin:14px 0 6px}form button{margin-top:18px}.muted{color:var(--muted)}
+figure{text-align:center}figure img{width:100%;border:1px solid var(--line);border-radius:8px;image-rendering:pixelated;margin:10px 0}
+</style>
+<header><div class="logo">{{ logo }} SecretPixels</div><span>{{ user }}</span>
+<form method="post" action="/logout"><input type="hidden" name="csrf" value="{{ session.csrf }}"><button>Log out</button></form></header>
+<main><h1>Visual cryptography studio</h1><p class="muted">Images are processed in memory and never saved on the server.</p>
+{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+{% if images %}<div class="cols">{% for title, src in images %}<figure class="card"><h2>{{ title }}</h2><img src="{{ src }}" alt="{{ title }}">
+<a class="btn" href="{{ src }}" download="{{ title|lower|replace(' ', '_') }}.png">Download</a></figure>{% endfor %}</div>{% endif %}
+<div class="cols">
+<form method="post" enctype="multipart/form-data" class="card"><input type="hidden" name="csrf" value="{{ session.csrf }}">
+<h2>Encrypt an image</h2><p class="muted">High-contrast pictures and text work best.</p>
+<label for="i">Secret image</label><input id="i" type="file" name="image" accept="image/*" required>
+<label for="m">Mode</label><select id="m" name="mode"><option value="bw">Black and white</option><option value="colour">Colour</option></select>
+<button name="action" value="encrypt">Create shares</button></form>
+<form method="post" enctype="multipart/form-data" class="card"><input type="hidden" name="csrf" value="{{ session.csrf }}">
+<h2>Decrypt two shares</h2><p class="muted">Upload the downloaded PNG files.</p>
+<label for="a">Share 1</label><input id="a" type="file" name="share1" accept="image/png" required>
+<label for="b">Share 2</label><input id="b" type="file" name="share2" accept="image/png" required>
+<button name="action" value="decrypt">Reveal secret</button></form>
+</div></main>
+{% endblock %}
